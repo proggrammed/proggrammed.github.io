@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يومية المطوّر — Dev Daily</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#12111c;
+    --ink-2:#1b1a29;
+    --panel:#1f1e30;
+    --line:#312f47;
+    --paper:#f3ede0;
+    --paper-dim:#c9c2ad;
+    --lime:#c8ff4d;
+    --coral:#ff6b5b;
+    --amber:#ffb454;
+    --muted:#8b87a3;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Sans Arabic','Inter',sans-serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(200,255,77,0.06), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(255,107,91,0.07), transparent 40%);
+  }
+
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ===== Header ===== */
+  header{
+    padding:36px 24px 24px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .branch-line{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:0.35;
+  }
+  .header-inner{
+    max-width:1100px;
+    margin:0 auto;
+    position:relative;
+    z-index:1;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    color:var(--lime);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--lime);
+    box-shadow:0 0 8px var(--lime);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;} 50%{opacity:0.3;}
+  }
+  h1{
+    font-size:clamp(28px,4vw,42px);
+    margin:0 0 8px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .cursor{
+    display:inline-block;
+    width:3px;
+    height:0.9em;
+    background:var(--coral);
+    margin-inline-start:4px;
+    animation:blink 1s steps(2) infinite;
+    vertical-align:-2px;
+  }
+  @keyframes blink{50%{opacity:0;}}
+  .subtitle{
+    color:var(--muted);
+    font-size:15px;
+    max-width:640px;
+    line-height:1.7;
+    margin:0 0 20px;
+  }
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  #last-updated{color:var(--amber);}
+  .refresh-btn{
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    padding:7px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:border-color .15s, transform .15s;
+  }
+  .refresh-btn:hover{border-color:var(--lime); color:var(--lime);}
+  .refresh-btn:active{transform:scale(0.97);}
+  .refresh-btn.spinning svg{animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ===== Tabs ===== */
+  .tabs{
+    max-width:1100px;
+    margin:24px auto 0;
+    padding:0 24px;
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    padding:9px 16px;
+    border-radius:8px 8px 0 0;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--muted);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:color .15s, background .15s;
+  }
+  .tab .count{
+    background:var(--ink-2);
+    border-radius:20px;
+    padding:1px 7px;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .tab.active{
+    color:var(--paper);
+    background:var(--panel);
+    border-color:var(--line);
+    border-bottom-color:var(--panel);
+  }
+  .tab.active .count{background:var(--lime); color:var(--ink);}
+  .tab-bar-accent{
+    height:1px;
+    background:var(--line);
+    max-width:1100px;
+    margin:0 auto;
+  }
+
+  /* ===== Content ===== */
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:24px;
+  }
+  .panel{
+    display:none;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:0 10px 10px 10px;
+    padding:8px;
+  }
+  .panel.active{display:block;}
+
+  .source-note{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    padding:10px 14px 4px;
+  }
+  .source-note a{color:var(--amber); text-decoration:none;}
+
+  ul.feed{list-style:none; margin:0; padding:0;}
+  .item{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:14px;
+    padding:16px 14px;
+    border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .item:last-child{border-bottom:none;}
+  .rank{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--muted);
+    padding-top:2px;
+    min-width:22px;
+    text-align:center;
+  }
+  .item-title{
+    color:var(--paper);
+    text-decoration:none;
+    font-size:15.5px;
+    font-weight:600;
+    line-height:1.5;
+    display:block;
+    margin-bottom:6px;
+    transition:color .15s;
+  }
+  .item-title:hover{color:var(--lime);}
+  .item-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+  }
+  .item-meta span{display:inline-flex; align-items:center; gap:4px;}
+  .badge{
+    background:var(--ink-2);
+    color:var(--amber);
+    padding:2px 8px;
+    border-radius:4px;
+    font-size:11px;
+  }
+  .lang-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  /* loading skeleton */
+  .skeleton-item{padding:16px 14px; border-bottom:1px solid var(--line);}
+  .skel-line{
+    height:14px;
+    border-radius:4px;
+    background:linear-gradient(90deg, var(--ink-2) 25%, #2a293e 37%, var(--ink-2) 63%);
+    background-size:400% 100%;
+    animation:shimmer 1.4s ease infinite;
+    margin-bottom:8px;
+  }
+  @keyframes shimmer{0%{background-position:100% 0;} 100%{background-position:0 0;}}
+
+  .error-box{
+    padding:28px 20px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .error-box a{color:var(--coral);}
+
+  footer{
+    max-width:1100px;
+    margin:0 auto;
+    padding:20px 24px 50px;
+    color:var(--muted);
+    font-size:12px;
+    font-family:'IBM Plex Mono',monospace;
+    text-align:center;
+    line-height:1.8;
+  }
+
+  @media (max-width:600px){
+    .item{grid-template-columns:1fr;}
+    .rank{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="branch-line" width="100%" height="100%" preserveAspectRatio="none">
+    <path d="M0,20 Q400,80 800,10 T1600,60" stroke="#c8ff4d" stroke-width="1" fill="none"/>
+    <path d="M0,60 Q500,10 900,90 T1600,20" stroke="#ff6b5b" stroke-width="1" fill="none"/>
+  </svg>
+  <div class="header-inner">
+    <div class="eyebrow"><span class="dot"></span> LIVE FEED · يتحدّث لحظياً</div>
+    <h1>يومية المطوّر<span class="cursor"></span></h1>
+    <p class="subtitle">
+      كل ما هو جديد في عالم البرمجة بمكان واحد: أهم النقاشات على Hacker News، أحدث المقالات على Dev.to، وأكثر مستودعات GitHub تصدراً هذا الأسبوع. لا حسابات، لا اشتراك — افتح الصفحة كل صباح.
+    </p>
+    <div class="meta-row">
+      <span id="last-updated" class="mono">جارِ التحميل…</span>
+      <button class="refresh-btn" id="refreshBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        تحديث الآن
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" data-tab="hn">🔶 Hacker News <span class="count" id="count-hn">–</span></button>
+  <button class="tab" data-tab="devto">🟣 Dev.to <span class="count" id="count-devto">–</span></button>
+  <button class="tab" data-tab="gh">⭐ GitHub Trending <span class="count" id="count-gh">–</span></button>
+</div>
+<div class="tab-bar-accent"></div>
+
+<main>
+  <section class="panel active" id="panel-hn">
+    <div class="source-note">المصدر: <a href="https://news.ycombinator.com" target="_blank">news.ycombinator.com</a> — أهم 15 نقاش تقني الآن</div>
+    <ul class="feed" id="list-hn"></ul>
+  </section>
+
+  <section class="panel" id="panel-devto">
+    <div class="source-note">المصدر: <a href="https://dev.to" target="_blank">dev.to</a> — أبرز المقالات المتفاعل معها هذا الأسبوع</div>
+    <ul class="feed" id="list-devto"></ul>
+  </section>
+
+  <section class="panel" id="panel-gh">
+    <div class="source-note">المصدر: <a href="https://github.com" target="_blank">github.com</a> — مستودعات أُنشئت خلال آخر 7 أيام، مرتبة حسب النجوم</div>
+    <ul class="feed" id="list-gh"></ul>
+  </section>
+</main>
+
+<footer>
+  <div>مصادر مباشرة عبر الـ API الرسمي لكل موقع — بدون وسيط وبدون تعديل على المحتوى.</div>
+  <div>لدقّة كاملة في أي معلومة تقنية (نسخة، صيغة أمر، API)، ارجع دائماً للتوثيق الرسمي للأداة نفسها.</div>
+</footer>
+
+<script>
+const langColors = {
+  JavaScript:'#f1e05a', TypeScript:'#3178c6', Python:'#3572A5', Go:'#00ADD8',
+  Rust:'#dea584', Java:'#b07219', 'C++':'#f34b7d', C:'#555555', Ruby:'#701516',
+  PHP:'#4F5D95', Swift:'#F05138', Kotlin:'#A97BFF', Shell:'#89e051', HTML:'#e34c26',
+  CSS:'#563d7c', Vue:'#41b883', Dart:'#00B4AB'
+};
+
+function timeAgo(unixSeconds){
+  const diff = Math.floor(Date.now()/1000 - unixSeconds);
+  const h = Math.floor(diff/3600);
+  if(h < 1) return `منذ ${Math.floor(diff/60)} د`;
+  if(h < 24) return `منذ ${h} س`;
+  return `منذ ${Math.floor(h/24)} يوم`;
+}
+function timeAgoISO(iso){
+  return timeAgo(Math.floor(new Date(iso).getTime()/1000));
+}
+function escapeHTML(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+function skeleton(n){
+  let out = '';
+  for(let i=0;i<n;i++){
+    out += `<li class="skeleton-item"><div class="skel-line" style="width:${60+Math.random()*30}%"></div><div class="skel-line" style="width:30%;height:10px;"></div></li>`;
+  }
+  return out;
+}
+function errorBox(msg, link){
+  return `<div class="error-box">${msg}<br><a href="${link}" target="_blank">فتح الموقع مباشرة →</a></div>`;
+}
+
+async function loadHN(){
+  const list = document.getElementById('list-hn');
+  list.innerHTML = skeleton(8);
+  try{
+    const idsRes = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json');
+    const ids = (await idsRes.json()).slice(0,15);
+    const items = await Promise.all(ids.map(id =>
+      fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`).then(r=>r.json())
+    ));
+    document.getElementById('count-hn').textContent = items.length;
+    list.innerHTML = items.map((it, i) => `
+      <li class="item">
+        <span class="rank mono">${i+1}</span>
+        <div>
+          <a class="item-title" href="${it.url || `https://news.ycombinator.com/item?id=${it.id}`}" target="_blank">${escapeHTML(it.title || 'بدون عنوان')}</a>
+          <div class="item-meta">
+            <span>▲ ${it.score ?? 0}</span>
+            <span>💬 ${it.descendants ?? 0}</span>
+            <span>${it.by ? 'بواسطة ' + escapeHTML(it.by) : ''}</span>
+            <span>${it.time ? timeAgo(it.time) : ''}</span>
+          </div>
+        </div>
+      </li>`).join('');
+  }catch(e){
+    list.innerHTML = errorBox('تعذّر تحميل Hacker News الآن.', 'https://news.ycombinator.com');
+    document.getElementById('count-hn').textContent = '!';
+  }
+}
+
+async function loadDevTo(){
+  const list = document.getElementById('list-devto');
+  list.innerHTML = skeleton(8);
+  try{
+    const res = await fetch('https://dev.to/api/articles?per_page=15&top=7');
+    const items = await res.json();
+    document.getElementById('count-devto').textContent = items.length;
+    list.innerHTML = items.map((it, i) => `
+      <li class="item">
+        <span class="rank mono">${i+1}</span>
+        <div>
+          <a class="item-title" href="${it.url}" target="_blank">${escapeHTML(it.title)}</a>
+          <div class="item-meta">
+            <span>❤️ ${it.public_reactions_count ?? 0}</span>
+            <span>💬 ${it.comments_count ?? 0}</span>
+            <span>✍️ ${escapeHTML(it.user?.name || '')}</span>
+            ${(it.tag_list||[]).slice(0,3).map(t=>`<span class="badge">#${escapeHTML(t)}</span>`).join('')}
+          </div>
+        </div>
+      </li>`).join('');
+  }catch(e){
+    list.innerHTML = errorBox('تعذّر تحميل Dev.to الآن.', 'https://dev.to');
+    document.getElementById('count-devto').textContent = '!';
+  }
+}
+
+async function loadGitHub(){
+  const list = document.getElementById('list-gh');
+  list.innerHTML = skeleton(8);
+  try{
+    const since = new Date(Date.now() - 7*24*3600*1000).toISOString().split('T')[0];
+    const res = await fetch(`https://api.github.com/search/repositories?q=created:>${since}&sort=stars&order=desc&per_page=15`, {
+      headers: { 'Accept':'application/vnd.github+json' }
+    });
+    if(!res.ok) throw new Error('rate limited');
+    const data = await res.json();
+    const items = data.items || [];
+    document.getElementById('count-gh').textContent = items.length;
+    list.innerHTML = items.map((it, i) => {
+      const color = langColors[it.language] || '#8b87a3';
+      return `
+      <li class="item">
+        <span class="rank mono">${i+1}</span>
+        <div>
+          <a class="item-title" href="${it.html_url}" target="_blank">${escapeHTML(it.full_name)}</a>
+          <div class="item-meta">
+            <span>⭐ ${it.stargazers_count}</span>
+            ${it.language ? `<span><span class="lang-dot" style="background:${color}"></span>${escapeHTML(it.language)}</span>` : ''}
+            <span>${it.description ? escapeHTML(it.description.slice(0,90)) + (it.description.length>90?'…':'') : ''}</span>
+          </div>
+        </div>
+      </li>`;
+    }).join('');
+  }catch(e){
+    list.innerHTML = errorBox('تعذّر تحميل GitHub الآن (قد يكون بسبب حد الطلبات المؤقت).', 'https://github.com/trending');
+    document.getElementById('count-gh').textContent = '!';
+  }
+}
+
+async function loadAll(){
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  await Promise.all([loadHN(), loadDevTo(), loadGitHub()]);
+  btn.classList.remove('spinning');
+  const now = new Date();
+  document.getElementById('last-updated').textContent = 'آخر تحديث: ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+}
+
+document.getElementById('refreshBtn').addEventListener('click', loadAll);
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+loadAll();
+</script>
+</body>
+</html>
